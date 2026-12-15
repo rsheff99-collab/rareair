@@ -76,8 +76,7 @@
       const up=kind==='signup';
       T.textContent=up?'Create account':'Sign in';
       B.innerHTML=`<p class="eyebrow" style="margin:-4px 0 14px">Save your streak and stats on every device, and get on the daily leaderboard.</p>
-        <button class="gbtn" id="aG">${G_ICON}Continue with Google</button>
-        <div class="aor">or use email</div>
+        ${ACCT.google?`<button class="gbtn" id="aG">${G_ICON}Continue with Google</button><div class="aor">or use email</div>`:''}
         <form class="af" id="aF" novalidate>
           <input type="email" id="aE" placeholder="Email" autocomplete="email" required>
           <input type="password" id="aP" placeholder="Password${up?' (8+ characters)':''}" autocomplete="${up?'new-password':'current-password'}" required minlength="${up?8:1}">
@@ -88,7 +87,7 @@
           <button type="button" data-k="${up?'signin':'signup'}">${up?'Have an account? Sign in':'New here? Create account'}</button>
           ${up?'':'<button type="button" data-k="forgot">Forgot password?</button>'}
         </div>`;
-      B.querySelector('#aG').onclick=google;
+      const g=B.querySelector('#aG');if(g)g.onclick=google;
       B.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>openModal(x.dataset.k));
       B.querySelector('#aF').onsubmit=e=>{e.preventDefault();up?signUp():signIn()};
       setTimeout(()=>B.querySelector('#aE').focus(),30);
@@ -336,6 +335,8 @@
   async function init(){
     if(!window.RAsb)return;
     ACCT.sb=window.RAsb;
+    // Show "Continue with Google" only once Google sign-in is switched on in Supabase
+    try{const cfg=window.RA_CFG;fetch(cfg.url+'/auth/v1/settings',{headers:{apikey:cfg.key}}).then(r=>r.json()).then(j=>{ACCT.google=!!(j&&j.external&&j.external.google)}).catch(()=>{})}catch(e){}
     mount();hookGame();
     ACCT.sb.auth.onAuthStateChange((event,session)=>{
       if(event==='PASSWORD_RECOVERY'){setTimeout(()=>openModal('newpass'),0)}
