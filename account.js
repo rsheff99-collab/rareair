@@ -38,7 +38,7 @@
   .lbl .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .lbl .sc{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:22px;color:var(--lime)}
   .lbe{color:var(--mute);font-size:15px;margin:0}
-  .lbe button{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+  .lbe button{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:10px 4px;margin:-10px 0}
   `;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
