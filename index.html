@@ -578,10 +578,10 @@ function liveTier(P,a){
   return {t:p<.012?6:p<.03?5:p<.07?4:p<.14?3:p<.26?2:1,live:n>=MIN_LIVE,pct:c/n,cnt:c,n,sim:simInfo(P,a)};
 }
 // Supabase settings. Leave blank to run on built-in rarity estimates only.
-const SUPABASE_URL='';      // e.g. 'https://abcdefgh.supabase.co'
-const SUPABASE_ANON_KEY=''; // the "anon public" key from Project Settings > API
+const SUPABASE_URL='https://pfowyriwzlfswcoscwoo.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_6I6-4PKL2mIIUGm-cLnWXg_M9a2Svi2'; // publishable key: safe in the browser, access is limited by row-level security
 function sbFetch(path,opt={}){
-  return fetch(SUPABASE_URL.replace(/\/$/,'')+path,{...opt,headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json',...(opt.headers||{})}});
+  return fetch(SUPABASE_URL.replace(/\/$/,'')+path,{...opt,headers:{apikey:SUPABASE_ANON_KEY,...(/^sb_/.test(SUPABASE_ANON_KEY)?{}:{Authorization:'Bearer '+SUPABASE_ANON_KEY}),'Content-Type':'application/json',...(opt.headers||{})}});
 }
 function crowdUid(){
   let id=store.get('ra-uid',null);
@@ -989,8 +989,16 @@ $('howClose').addEventListener('click',()=>$('how').hidden=true);
 $('how').addEventListener('click',e=>{if(e.target.id==='how')$('how').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('how').hidden=true;$('arch').hidden=true;ddClose()}if(e.key==='Enter'&&!$('play').hidden&&G&&G.done&&document.activeElement!==$('next')){e.preventDefault();next()}});
 try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('db-daily-')){const h=hist(),d=k.slice(9);if(h[d]===undefined){h[d]=store.get(k,0);store.set('db-hist',h)}}}}catch(e){}
+// Bridge for add-ons (account.js, match.js)
+window.RAX={SUPABASE_URL,SUPABASE_ANON_KEY,$,esc,store,today,hist,rng,shuffle,CATS,PLAYS,MISS,build,ac,ask,view,simInfo,
+  get G(){return G},set G(v){G=v},
+  hook:{results:f=>{results=f(results)},finishPrompt:f=>{finishPrompt=f(finishPrompt)},liveTier:f=>{liveTier=f(liveTier)},renderHome:f=>{renderHome=f(renderHome)},route:f=>{route=f(route)}},
+  run:{results:()=>results(),route:()=>route(),renderHome:()=>renderHome()}};
 route();
 }
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="account.js"></script>
+<script src="match.js"></script>
 </body>
 </html>
