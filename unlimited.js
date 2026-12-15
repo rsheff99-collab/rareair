@@ -1,11 +1,11 @@
 // Rare Air Unlimited: 70 fixed games per sport (football, baseball, basketball, soccer).
-// The first 5 games of each sport are free. A sport pass ($2) unlocks that sport's 70,
+// Each sport: the daily game is free, plus 1 free Unlimited game. A sport pass ($2) unlocks that sport's 70,
 // All-access ($5, one time) unlocks all of them. Purchases are tied to the player's account.
 (function(){
   const X=window.RAX,{$,esc,store,CATS,build,ac,ask,view}=X;
   const GAMES=window.RA_GAMES||{};
   const SPORTS=['fb','bb','bk','soc'];
-  const FREE=5,TOTAL=70;
+  const FREE=1,TOTAL=70;
   // Stripe Payment Links (filled in once Stripe is set up). Empty = purchases not open yet.
   const PAY=window.RA_PAY||{all:'',fb:'',bb:'',bk:'',soc:''};
   const PRICE={all:'$5',fb:'$2',bb:'$2',bk:'$2',soc:'$2'};
@@ -71,10 +71,25 @@
     return after<TOTAL?after+1:1;
   }
 
+  // What the "keep playing" button says for a sport
+  function unlBtn(sp){
+    const n=nextFor(sp,0);
+    if(has(sp))return {n,t:`Unlimited · game ${n}`};
+    if(free(sp,n))return {n,t:'Play a free Unlimited game'};
+    return {n,t:`Unlock Unlimited · ${PRICE[sp]}`};
+  }
+  function swapPractice(sp){
+    const b=document.querySelector(`#hubHead [data-go="prac:${sp}"]`);
+    if(!b)return;
+    const u=unlBtn(sp);
+    b.removeAttribute('data-go');b.dataset.unlgo=sp;b.textContent=u.t;
+  }
+
   // ---------- Hub grid ----------
   function hubPanel(sp){
     let p=document.getElementById('unlPanel');
     if(!SPORTS.includes(sp)){if(p)p.hidden=true;return}
+    swapPractice(sp);
     if(!p){p=document.createElement('section');p.className='panel unl';p.id='unlPanel';$('hubHead').after(p);
       p.addEventListener('click',e=>{const g=e.target.closest('[data-unl]');if(g){const [s,n]=g.dataset.unl.split(':');startUnl(s,+n)}const b=e.target.closest('[data-buy]');if(b)paywall(b.dataset.buy)})}
     p.hidden=false;
@@ -85,7 +100,7 @@
       const sc=b[sp+'-'+n],locked=!free(sp,n);
       tiles+=`<button class="ug${sc!==undefined?' done':''}${locked?' lock':''}${n<=FREE&&!unlocked?' free':''}" data-unl="${sp}:${n}" aria-label="${esc(nm)} game ${n}${sc!==undefined?', best '+sc:''}${locked?', locked':''}"><b>${n}</b><small>${sc!==undefined?sc:locked?'':'Play'}</small></button>`;
     }
-    p.innerHTML=`<div class="unlh"><h3>${esc(nm)} Unlimited</h3><span class="eyebrow">${played}/${TOTAL} played${unlocked?' · Unlocked':' · Games 1–'+FREE+' free'}</span></div>
+    p.innerHTML=`<div class="unlh"><h3>${esc(nm)} Unlimited</h3><span class="eyebrow">${played}/${TOTAL} played${unlocked?' · Unlocked':' · Game 1 free'}</span></div>
       <p class="eyebrow" style="margin:-4px 0 14px">${TOTAL} hand-picked games, 5 questions each. Same games for everyone, so compare scores with friends.</p>
       <div class="ugrid">${tiles}</div>
       ${unlocked?'':`<div class="ucta"><button class="btn main" data-buy="${sp}" style="background:var(--sc)">Unlock all ${TOTAL} ${esc(nm.toLowerCase())} games · ${PRICE[sp]}</button><button class="btn sec" data-buy="all">Everything · ${PRICE.all}</button></div>`}`;
@@ -99,7 +114,7 @@
       p.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(b)paywall(b.dataset.buy)})}
     const b=bests();
     const rows=SPORTS.map(sp=>{const c=cat(sp);if(!c)return '';const n=Object.keys(b).filter(k=>k.startsWith(sp+'-')).length;
-      return `<a href="#${c.slug}"><svg viewBox="0 0 46 46" style="color:${c.c}">${c.ic}</svg><span><b>${esc(c.name)}</b><br><small>${n}/${TOTAL} games${has(sp)?' · Unlocked':' · 5 free'}</small><span class="bar"><i style="width:${Math.max(2,n/TOTAL*100)}%;background:${c.c}"></i></span></span></a>`}).join('');
+      return `<a href="#${c.slug}"><svg viewBox="0 0 46 46" style="color:${c.c}">${c.ic}</svg><span><b>${esc(c.name)}</b><br><small>${n}/${TOTAL} games${has(sp)?' · Unlocked':' · 1 free'}</small><span class="bar"><i style="width:${Math.max(2,n/TOTAL*100)}%;background:${c.c}"></i></span></span></a>`}).join('');
     const all=U.ent.has('all');
     p.innerHTML=`<div class="unlh"><h3>Unlimited</h3><span class="eyebrow">${all?'All-access unlocked':'280 games across 4 sports'}</span></div>
       <div class="usp">${rows}</div>
@@ -174,19 +189,25 @@
   X.hook.results(_r=>function(){
     const g=X.G,isU=g&&g.k==='unl';
     const r=_r.apply(this,arguments);
+    if(g&&g.k==='sd'&&SPORTS.includes(g.arg)){
+      const u=unlBtn(g.arg);$('again').textContent=u.t;g.unlGo=u.n;
+    }
     if(isU){
       const b=bests(),key=g.unl.sp+'-'+g.unl.n,prev=b[key];
       if(prev===undefined||g.score>prev){b[key]=g.score;store.set('db-unl',b)}
       const nx=nextFor(g.unl.sp,g.unl.n);
       $('rmeta').insertAdjacentHTML('afterbegin',`<span class="mc">${esc(nameOf(g.unl.sp))} game <b>${g.unl.n}</b> of ${TOTAL}</span>${prev!==undefined?`<span class="mc">Previous best <b>${prev}</b></span>`:''}`);
-      $('again').textContent=free(g.unl.sp,nx)?`Next: game ${nx}`:`Unlock game ${nx}+`;
+      $('again').textContent=free(g.unl.sp,nx)?`Next: game ${nx}`:`Unlock Unlimited · ${PRICE[g.unl.sp]}`;
       g.unl.next=nx;
       if(A().pushSoon)A().pushSoon();
     }
     return r;
   });
   document.addEventListener('click',e=>{
-    if(e.target.closest('#again')&&X.G&&X.G.k==='unl'){e.stopImmediatePropagation();e.preventDefault();startUnl(X.G.unl.sp,X.G.unl.next||1)}
+    if(e.target.closest('#again')&&X.G&&X.G.k==='unl'){e.stopImmediatePropagation();e.preventDefault();startUnl(X.G.unl.sp,X.G.unl.next||1);return}
+    if(e.target.closest('#again')&&X.G&&X.G.k==='sd'&&SPORTS.includes(X.G.arg)){e.stopImmediatePropagation();e.preventDefault();startUnl(X.G.arg,X.G.unlGo||nextFor(X.G.arg,0));return}
+    const ug=e.target.closest('[data-unlgo]');
+    if(ug){e.stopImmediatePropagation();e.preventDefault();const sp=ug.dataset.unlgo;startUnl(sp,nextFor(sp,0))}
   },true);
   document.addEventListener('ra-acct-change',()=>{
     loadEnt();
