@@ -11,7 +11,8 @@
   const css=`
   @media(max-width:400px){.tagl{display:none}#acctBtn{max-width:110px}}
   #acctBtn{max-width:160px;overflow:hidden;text-overflow:ellipsis}
-  #acctBtn .av{width:22px;height:22px;border-radius:50%;background:var(--hot);color:#08101a;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+  #acctBtn .av{width:22px;height:22px;flex:none;display:block;filter:drop-shadow(0 0 6px rgba(255,90,60,.55))}
+  #acctBtn[data-in] {border-color:rgba(255,90,60,.45)}
   .af{display:grid;gap:10px;margin:4px 0 14px}
   .af input{width:100%;padding:13px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line2);font-size:16px;color:var(--ink)}
   .af input:focus{outline:none;border-color:var(--hot)}
@@ -277,15 +278,24 @@
   }
   const row=r=>`<li class="${r.is_me?'me':''}"><span class="rk">${r.rank}</span><span class="nm">${esc(r.username)}${r.is_me?' (you)':''}</span><span class="sc">${r.score}</span></li>`;
 
+  const TARGET='<svg class="av" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="16" cy="16" r="8" fill="none" stroke="#fff" stroke-width="1.6" opacity=".55"/><path d="M16 1v8M16 23v8M1 16h8M23 16h8" stroke="#fff" stroke-width="1.8" opacity=".6"/><circle cx="16" cy="16" r="4.5" fill="#ff5a3c"/></svg>';
+  // Use the username as the default name in "Play a friend"
+  function prefillDuel(n){
+    if(!ACCT.profile)return;
+    const nm=store.get('db-duel-names',{});
+    if(!nm.me||!nm.a){store.set('db-duel-names',{...nm,me:nm.me||n,a:nm.a||n})}
+    ['dMe','dN1'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.value)el.value=n});
+  }
   const fire=()=>document.dispatchEvent(new CustomEvent('ra-acct-change'));
   // ---------- Session ----------
   function headerUI(){
     const b=document.getElementById('acctBtn');if(!b)return;
     if(ACCT.user){
       const n=ACCT.profile?ACCT.profile.username:(ACCT.user.email||'Account').split('@')[0];
-      b.innerHTML=`<span class="av">${esc(n.charAt(0).toUpperCase())}</span><span>${esc(n)}</span>`;
-      b.title='Your account';
-    }else{b.textContent='Sign in';b.title='Sign in or create an account'}
+      b.innerHTML=TARGET+`<span>${esc(n)}</span>`;
+      b.title='Your account';b.dataset.in='1';
+      prefillDuel(n);
+    }else{b.textContent='Sign in';b.title='Sign in or create an account';delete b.dataset.in}
   }
   async function onUser(user,event){
     const was=ACCT.user&&ACCT.user.id;
@@ -324,8 +334,8 @@
   }
 
   async function init(){
-    if(!X.SUPABASE_URL||!X.SUPABASE_ANON_KEY||!window.supabase)return;
-    ACCT.sb=window.supabase.createClient(X.SUPABASE_URL,X.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+    if(!window.RAsb)return;
+    ACCT.sb=window.RAsb;
     mount();hookGame();
     ACCT.sb.auth.onAuthStateChange((event,session)=>{
       if(event==='PASSWORD_RECOVERY'){setTimeout(()=>openModal('newpass'),0)}
