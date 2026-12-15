@@ -117,3 +117,20 @@ as $$
 $$;
 grant execute on function public.leaderboard(date, int) to anon, authenticated;
 
+
+-- ===== Unlimited purchases (written only by the stripe-webhook Edge Function) =====
+create table if not exists public.entitlements (
+  id bigserial primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  product text not null check (product in ('all','fb','bb','bk','soc')),
+  stripe_session text unique,
+  amount_cents int,
+  livemode boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists entitlements_user on public.entitlements (user_id);
+alter table public.entitlements enable row level security;
+revoke all on public.entitlements from anon, authenticated;
+grant select on public.entitlements to authenticated;
+drop policy if exists "see own unlocks" on public.entitlements;
+create policy "see own unlocks" on public.entitlements for select using (auth.uid() = user_id);

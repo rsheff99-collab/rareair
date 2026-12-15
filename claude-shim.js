@@ -6,6 +6,14 @@
     url:'https://pfowyriwzlfswcoscwoo.supabase.co',
     key:'sb_publishable_6I6-4PKL2mIIUGm-cLnWXg_M9a2Svi2' // publishable key: safe in the browser; the database only allows the functions below
   };
+  // Stripe Payment Links for Unlimited (filled in once Stripe is set up)
+  // Stripe Payment Links (TEST mode — swap for live links once the Stripe account is activated)
+  window.RA_PAY={
+    all:'https://buy.stripe.com/test_3cI7sMgij4An15D4Yg4ko00',
+    fb:'https://buy.stripe.com/test_5kQbJ2fef4AndSp76o4ko01',
+    bb:'https://buy.stripe.com/test_28E7sM5DFeaX29H62k4ko02',
+    bk:'https://buy.stripe.com/test_14A5kEgij3wjdSp62k4ko03',
+    soc:'https://buy.stripe.com/test_6oUcN6fef5Er7u12Q84ko04'};
   if(!window.supabase||!CFG.url)return;
   const sb=window.RAsb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
 

@@ -5,7 +5,7 @@
   const X=window.RAX,{$,esc,store,today,hist,rng,shuffle,CATS,PLAYS,MISS,build,ac,ask,view,simInfo}=X;
   const ACCT={sb:null,user:null,profile:null,board:[],syncTimer:null};
   window.RAacct=ACCT;
-  const SYNC_KEYS=k=>k==='db-hist'||k==='db-best'||k==='db-stats'||k.startsWith('db-hist-');
+  const SYNC_KEYS=k=>k==='db-hist'||k==='db-best'||k==='db-stats'||k==='db-unl'||k.startsWith('db-hist-');
 
   // ---------- UI ----------
   const css=`
@@ -247,6 +247,7 @@
     await ACCT.sb.from('player_stats').upsert({user_id:ACCT.user.id,data:snap||localSnapshot(),updated_at:new Date().toISOString()});
   }
   function pushSoon(){clearTimeout(ACCT.syncTimer);ACCT.syncTimer=setTimeout(()=>push(),1500)}
+  ACCT.pushSoon=pushSoon;
 
   // ---------- Leaderboard ----------
   async function submitToday(){

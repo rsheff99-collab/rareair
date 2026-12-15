@@ -477,7 +477,7 @@ form{display:flex;gap:8px;margin-top:14px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="claude-shim.js?v=202612150119"></script>
+<script src="claude-shim.js?v=202612151200"></script>
 <script>window.RA={P:{},add(sp,l){(this.P[sp]=this.P[sp]||[]).push(...l)}};</script>
 <script src="data/fb.js?v=202612150119"></script>
 <script src="data/bb.js?v=202612150119"></script>
@@ -491,6 +491,11 @@ form{display:flex;gap:8px;margin-top:14px}
 <script src="data/nas.js?v=202612150119"></script>
 <script src="data/fight.js?v=202612150119"></script>
 <script src="data/wnba.js?v=202612150119"></script>
+<script src="data/x_fb.js?v=202612151200"></script>
+<script src="data/x_bb.js?v=202612151200"></script>
+<script src="data/x_bk.js?v=202612151200"></script>
+<script src="data/x_soc.js?v=202612151200"></script>
+<script src="data/games.js?v=202612151200"></script>
 <script>
 {
 // ---------- Data ----------
@@ -1925,11 +1930,12 @@ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.s
 // Bridge for add-ons (account.js)
 window.RAX={$,esc,store,today,hist,rng,shuffle,CATS,PLAYS,MISS,build,ac,ask,view,simInfo,
   get G(){return G},set G(v){G=v},
-  hook:{results:f=>{results=f(results)},finishPrompt:f=>{finishPrompt=f(finishPrompt)},liveTier:f=>{liveTier=f(liveTier)},renderHome:f=>{renderHome=f(renderHome)},route:f=>{route=f(route)}},
+  hook:{results:f=>{results=f(results)},finishPrompt:f=>{finishPrompt=f(finishPrompt)},liveTier:f=>{liveTier=f(liveTier)},renderHome:f=>{renderHome=f(renderHome)},renderHub:f=>{renderHub=f(renderHub)},route:f=>{route=f(route)}},
   run:{results:()=>results(),route:()=>route(),renderHome:()=>renderHome()}};
 route();
 }
 </script>
-<script src="account.js?v=202612150844"></script>
+<script src="account.js?v=202612151200"></script>
+<script src="unlimited.js?v=202612151200"></script>
 </body>
 </html>
